@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kompletny Test Interaktywny</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f9; color: #333; padding: 20px; line-height: 1.5; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .section-title { background: #3498db; color: white; padding: 10px; margin-top: 30px; border-radius: 5px; font-weight: bold; }
+        .question-card { margin-bottom: 20px; padding: 15px; border-bottom: 1px solid #eee; }
+        .q-text { font-weight: bold; display: block; margin-bottom: 10px; }
+        .options { display: flex; flex-direction: column; gap: 8px; }
+        .option-btn { padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: white; cursor: pointer; text-align: left; transition: 0.2s; }
+        .option-btn:hover { background-color: #f0f7ff; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        input[type="text"], textarea { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 6px; margin-top: 10px; }
+        .check-open { margin-top: 5px; padding: 8px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .ans-hint { display: none; margin-top: 10px; color: #28a745; font-weight: bold; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Pełna Baza Pytań - Medycyna Nuklearna</h1>
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questions = [
+        // ARKUSZ 1
+        { q: "Badanie scyntygraficzne całego ciała to badanie:", type: "choice", options: ["planarne", "dynamiczne", "whole body", "bramkowane"], correct: "whole body" },
+        { q: "Badanie tomograficzne przy użyciu gammakamery to:", type: "choice", options: ["SPECT", "dynamiczne", "bramkowane", "whole body"], correct: "SPECT" },
+        { q: "Badanie sterowane oddechem to badanie:", type: "choice", options: ["dynamiczne", "SPECT", "bramkowane", "planarne"], correct: "bramkowane" },
+        { q: "Anihilacja to:", type: "choice", options: ["zamiana materii w energię", "wytworzenie dużej ilości energii", "emisja pozytonu", "rozpad jądra atomowego"], correct: "zamiana materii w energię" },
+        { q: "Energia wyprodukowana przy spotkaniu elektronu z pozytonem to:", type: "choice", options: ["511 keV", "1022 keV", "0,511 MeV", "1022 MeV"], correct: "1022 keV" },
+        { q: "Czy do badań scyntygraficznych można użyć izotopu N13?", type: "choice", options: ["TAK", "NIE"], correct: "NIE" },
+        { q: "Technet Tc99m ma czas połowicznego rozpadu:", type: "choice", options: ["45 min", "6 h", "30 dni", "5 lat"], correct: "6 h" },
+        { q: "Do badania scyntygraficznego można użyć izotop o czasie połowicznego rozpadu:", type: "choice", options: ["20s", "6 h", "45d", "5 miesięcy"], correct: "6 h" },
+        { q: "Energia emitowana przez izotopy w badaniu scyntylacyjnym może wynosić:", type: "choice", options: ["6000 eV", "3 keV", "250 keV", "0,55 MeV"], correct: "250 keV" },
+        { q: "Czy każde jądro atomowe ma spin magnetyczny?", type: "choice", options: ["TAK", "NIE"], correct: "NIE" },
+        { q: "Liczniki Geigera-Muellera należą do detektorów półprzewodnikowych?", type: "choice", options: ["TAK", "NIE"], correct: "NIE" },
+        { q: "Scyntylacje wywołane są przez:", type: "choice", options: ["cząstki alfa", "elektrony", "fotony promieniowania gamma", "pozytony"], correct: "fotony promieniowania gamma" },
+        { q: "Jaki rodzaj przemian jądrowych wykorzystuje się w badaniach PET?", type: "open", correct: "Rozpad Beta Plus / Emisja Pozytonów" },
+        { q: "Jak zbudowana jest cząstka beta? Podaj jej symbol.", type: "open", correct: "To elektron β- lub pozyton β+ " },
+        { q: "Zapisz symbol izotopu cezu (55 protonów, 82 neutrony):", type: "open", correct: "Cs-137" },
+        { q: "Wyładowanie lawinowe występuje w licznikach:", type: "choice", options: ["G-M", "proporcjonalnych", "scyntylacyjnych", "G-M i proporcjonalnych"], correct: "G-M i proporcjonalnych" },
+        { q: "Liczniki samogasnące to rodzaj liczników:", type: "choice", options: ["G-M", "proporcjonalnych", "scyntylacyjnych", "półprzewodnikowych"], correct: "G-M" },
+        { q: "Jak skrótowo określa się tomografię wykorzystującą emisję pozytonów?", type: "open", correct: "PET" },
+        { q: "Obrazowanie warstwowe to inaczej tomografia.", type: "choice", options: ["TAK", "NIE"], correct: "TAK" },
+        { q: "Zastosowanie F18:", type: "open", correct: "Diagnostyka PET (onkologia, neurologia)" },
+        { q: "Zastosowanie Tc99m:", type: "open", correct: "Scyntygrafia (większość narządów)" },
+        { q: "Zastosowanie Ir192:", type: "open", correct: "Brachyterapia (leczenie nowotworów)" },
+        { q: "PET pozwala określić miejsce gromadzenia się znakowanej substancji.", type: "choice", options: ["TAK", "NIE"], correct: "TAK" },
+        { q: "PET umożliwia śledzenie procesów metabolizmu.", type: "choice", options: ["TAK", "NIE"], correct: "TAK" },
+        { q: "PET wykorzystuje:", type: "choice", options: ["efekt Comptona", "efekt Dopplera", "tworzenie par", "zjawisko anihilacji"], correct: "zjawisko anihilacji" },
+        { q: "Energia fotonów użytecznych w PET to:", type: "choice", options: ["110 keV", "511 keV", "1,22 MeV", "511 MeV"], correct: "511 keV" },
+        { q: "Koincydencja w PET to:", type: "choice", options: ["wytwarzanie par", "rejestracja fotonów w jednym czasie po przeciwnych stronach", "anihilacja", "zamiana na lawinę"], correct: "rejestracja fotonów w jednym czasie po przeciwnych stronach" },
+
+        // ARKUSZ 2
+        { q: "W jakim stopniu węgiel C12 wykorzystywany jest w medycynie nuklearnej?", type: "choice", options: ["często", "dość często", "rzadko", "nigdy"], correct: "nigdy" },
+        { q: "Czy znacznik promieniotwórczy w radiofarmaceutyku oznacza atomy izotopu promieniotwórczego?", type: "choice", options: ["TAK", "NIE"], correct: "TAK" },
+        { q: "Medycyna nuklearna wykorzystywana jest w celach diagnostycznych i...", type: "open", correct: "Terapeutycznych" },
+        { q: "Metoda obrazowania w medycynie nuklearnej nosi nazwę...", type: "open", correct: "Scyntygrafia" },
+        { q: "Terapeutyczne zastosowanie MN znajduje zastosowanie głównie w terapii nowotworów:", type: "choice", options: ["żołądka", "tarczycy", "płuc", "mózgu"], correct: "tarczycy" },
+        { q: "Stront Sr89 znajduje zastosowanie głównie w leczeniu:", type: "choice", options: ["raka nerek", "raka pęcherza", "przerzutów do kości", "raka mózgu"], correct: "przerzutów do kości" },
+        { q: "MIBI to nazwa roztworu zawierającego:", type: "choice", options: ["samar Sm153", "ren Re186", "technet Tc99m", "jod I123"], correct: "technet Tc99m" },
+        { q: "SPECT jest wykorzystywane głównie do badań:", type: "choice", options: ["mózgu", "płuc", "nerek", "trzustki"], correct: "mózgu" },
+        { q: "W technice hybrydowej SPECT łączy się najczęściej z:", type: "open", correct: "CT (Tomografią komputerową)" },
+        { q: "Skaner w medycynie nuklearnej to inaczej:", type: "open", correct: "Gammakamera" },
+        { q: "Kolimator jest częścią skanera:", type: "choice", options: ["PET", "gammakamery", "RTG", "kobaltowego"], correct: "gammakamery" },
+        { q: "Kryształ scyntylacyjny + fotokatoda + fotopowielacz =", type: "open", correct: "Licznik scyntylacyjny" },
+        { q: "W scyntygrafii stosuje się radioizotopy emitujące:", type: "choice", options: ["tylko alfa", "tylko beta", "alfa + fotony", "fotony (gamma)"], correct: "fotony (gamma)" },
+        { q: "Do radiofarmaceutyków nadaje się energia rzędu:", type: "choice", options: ["50 keV", "180 keV", "510 keV", "670 keV"], correct: "180 keV" },
+        { q: "Optymalny okres połowicznego rozpadu do badań to:", type: "choice", options: ["7s", "7min", "7h", "7d"], correct: "7h" },
+        { q: "Izotop o energii 140 keV i czasie rozpadu 6h (w arkuszu 4h błąd) to:", type: "choice", options: ["Ga67", "Mo99", "Tc99", "Tc99m"], correct: "Tc99m" },
+        { q: "Który izotop NIE jest używany w PET?", type: "choice", options: ["F18", "P32", "C11", "N13"], correct: "P32" },
+        { q: "Który izotop PET można dowieźć z zewnątrz?", type: "choice", options: ["F18", "O15", "N13", "C11"], correct: "F18" },
+        { q: "Urządzenie do produkcji krótkożyciowych izotopów na miejscu:", type: "open", correct: "Cyklotron" },
+        { q: "Badanie whole body to inaczej:", type: "open", correct: "Scyntygrafia całego ciała" },
+        { q: "Energie tworzące pary e- e+ (powyżej 1,022 MeV):", type: "choice", options: ["511keV", "900keV", "1080keV", "1780keV"], correct: "1780keV" },
+        { q: "Średnica otworu gantry to:", type: "open", correct: "Apertura" },
+        { q: "Ile trwa badanie PET całego ciała?", type: "open", correct: "Ok. 20-40 minut" },
+        { q: "Liczba detektorów w aparacie PET sięga nawet:", type: "choice", options: ["4 tys.", "25 tys.", "150 tys.", "800 tys."], correct: "25 tys." }
+    ];
+
+    function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+    const container = document.getElementById('quiz-container');
+
+    questions.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        let html = `<span class="q-text">${index + 1}. ${item.q}</span>`;
+
+        if(item.type === "choice") {
+            html += `<div class="options" id="opt-box-${index}">`;
+            shuffle([...item.options]).forEach(o => {
+                html += `<button class="option-btn" onclick="checkC(this, '${o}', '${item.correct}', ${index})">${o}</button>`;
+            });
+            html += `</div>`;
+        } else {
+            html += `<input type="text" id="in-${index}"><button class="check-open" onclick="checkO(${index}, '${item.correct}')">Pokaż odpowiedź</button>`;
+        }
+        html += `<div class="ans-hint" id="hint-${index}">Poprawnie: ${item.correct}</div>`;
+        card.innerHTML = html;
+        container.appendChild(card);
+    });
+
+    window.checkC = function(btn, sel, cor, id) {
+        const box = document.getElementById(`opt-box-${id}`);
+        const btns = box.getElementsByTagName('button');
+        for(let b of btns) b.disabled = true;
+        if(sel === cor) btn.classList.add('correct');
+        else {
+            btn.classList.add('wrong');
+            for(let b of btns) if(b.innerText === cor) b.classList.add('correct');
+        }
+    };
+
+    window.checkO = function(id, cor) {
+        document.getElementById(`hint-${id}`).style.display = 'block';
+    };
+</script>
+</body>
+</html>
